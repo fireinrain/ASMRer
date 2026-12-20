@@ -1,43 +1,10 @@
-// Draws the Lisentme app icon: a dark rounded square with an ear glyph,
-// red sound-wave arcs and a sparkle. Run with `swift Scripts/make-icon.swift`.
+// Draws the ASMRer app icon: a warm coral-to-plum rounded square with a
+// white sound-wave mark and soft ASMR ripples. Run with
+// `swift Scripts/make-icon.swift`.
 import AppKit
 
 let size: CGFloat = 1024
-let output = "Sources/Lisentme/Resources/app-icon.png"
-
-func tintedSymbol(_ name: String, pointSize: CGFloat, color: NSColor) -> NSImage? {
-    guard
-        let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
-            .withSymbolConfiguration(.init(pointSize: pointSize, weight: .regular))
-    else { return nil }
-    let image = NSImage(size: symbol.size)
-    image.lockFocus()
-    symbol.draw(at: .zero, from: .zero, operation: .sourceOver, fraction: 1)
-    color.set()
-    NSRect(origin: .zero, size: symbol.size).fill(using: .sourceIn)
-    image.unlockFocus()
-    return image
-}
-
-func sparklePath(center: CGPoint, radius: CGFloat) -> CGPath {
-    let path = CGMutablePath()
-    let waist = radius * 0.22
-    path.move(to: CGPoint(x: center.x, y: center.y + radius))
-    path.addQuadCurve(
-        to: CGPoint(x: center.x + radius, y: center.y),
-        control: CGPoint(x: center.x + waist, y: center.y + waist))
-    path.addQuadCurve(
-        to: CGPoint(x: center.x, y: center.y - radius),
-        control: CGPoint(x: center.x + waist, y: center.y - waist))
-    path.addQuadCurve(
-        to: CGPoint(x: center.x - radius, y: center.y),
-        control: CGPoint(x: center.x - waist, y: center.y - waist))
-    path.addQuadCurve(
-        to: CGPoint(x: center.x, y: center.y + radius),
-        control: CGPoint(x: center.x - waist, y: center.y + waist))
-    path.closeSubpath()
-    return path
-}
+let output = "Sources/ASMRer/Resources/app-icon.png"
 
 let image = NSImage(size: NSSize(width: size, height: size))
 image.lockFocus()
@@ -46,69 +13,80 @@ guard let context = NSGraphicsContext.current?.cgContext else { fatalError("no c
 let bounds = CGRect(x: 100, y: 100, width: size - 200, height: size - 200)
 let plate = CGPath(roundedRect: bounds, cornerWidth: 185, cornerHeight: 185, transform: nil)
 
-// Background: charcoal vertical gradient.
+// MARK: Background
+
 context.saveGState()
 context.addPath(plate)
 context.clip()
-let gradient = CGGradient(
+
+let background = CGGradient(
     colorsSpace: CGColorSpaceCreateDeviceRGB(),
     colors: [
-        NSColor(srgbRed: 0.16, green: 0.16, blue: 0.18, alpha: 1).cgColor,
-        NSColor(srgbRed: 0.08, green: 0.08, blue: 0.09, alpha: 1).cgColor,
+        NSColor(srgbRed: 0.98, green: 0.30, blue: 0.42, alpha: 1).cgColor,
+        NSColor(srgbRed: 0.74, green: 0.13, blue: 0.45, alpha: 1).cgColor,
+        NSColor(srgbRed: 0.24, green: 0.05, blue: 0.31, alpha: 1).cgColor,
     ] as CFArray,
-    locations: [0, 1])!
+    locations: [0, 0.52, 1])!
 context.drawLinearGradient(
-    gradient,
-    start: CGPoint(x: size / 2, y: bounds.maxY),
-    end: CGPoint(x: size / 2, y: bounds.minY),
+    background,
+    start: CGPoint(x: bounds.minX, y: bounds.maxY),
+    end: CGPoint(x: bounds.maxX, y: bounds.minY),
     options: [])
-// Soft red glow behind the ear.
+
+// Warm glow behind the mark.
 let glow = CGGradient(
     colorsSpace: CGColorSpaceCreateDeviceRGB(),
     colors: [
-        NSColor(srgbRed: 0.9, green: 0.28, blue: 0.30, alpha: 0.35).cgColor,
-        NSColor(srgbRed: 0.9, green: 0.28, blue: 0.30, alpha: 0).cgColor,
+        NSColor(srgbRed: 1.0, green: 0.55, blue: 0.55, alpha: 0.34).cgColor,
+        NSColor(srgbRed: 1.0, green: 0.55, blue: 0.55, alpha: 0).cgColor,
     ] as CFArray,
     locations: [0, 1])!
 context.drawRadialGradient(
     glow,
-    startCenter: CGPoint(x: 470, y: 512), startRadius: 0,
-    endCenter: CGPoint(x: 470, y: 512), endRadius: 380,
+    startCenter: CGPoint(x: 512, y: 545), startRadius: 0,
+    endCenter: CGPoint(x: 512, y: 545), endRadius: 430,
     options: [])
+
+// Soft ripples: the ASMR "tingle" radiating outwards.
+context.setStrokeColor(NSColor.white.withAlphaComponent(0.10).cgColor)
+context.setLineWidth(2.5)
+for radius in [318.0, 372.0] {
+    context.addEllipse(in: CGRect(
+        x: 512 - radius, y: 512 - radius, width: radius * 2, height: radius * 2))
+    context.strokePath()
+}
 context.restoreGState()
 
 // Inner rim highlight.
 context.addPath(plate)
-context.setStrokeColor(NSColor.white.withAlphaComponent(0.10).cgColor)
+context.setStrokeColor(NSColor.white.withAlphaComponent(0.14).cgColor)
 context.setLineWidth(3)
 context.strokePath()
 
-// Ear glyph.
-if let ear = tintedSymbol("ear", pointSize: 430, color: NSColor(white: 0.96, alpha: 1)) {
-    let width = ear.size.width
-    let height = ear.size.height
-    ear.draw(
-        in: NSRect(x: 430 - width / 2, y: 512 - height / 2, width: width, height: height),
-        from: .zero, operation: .sourceOver, fraction: 1)
-}
+// MARK: Sound-wave mark
 
-// Sound waves.
-let accent = NSColor(srgbRed: 0.90, green: 0.28, blue: 0.30, alpha: 1)
-context.setStrokeColor(accent.cgColor)
-context.setLineCap(.round)
-let waveCenter = CGPoint(x: 545, y: 512)
-for (index, radius) in [95.0, 160.0, 225.0].enumerated() {
-    context.setLineWidth(index == 0 ? 40 : 34)
-    context.addArc(
-        center: waveCenter, radius: radius,
-        startAngle: -50 * .pi / 180, endAngle: 50 * .pi / 180, clockwise: false)
-    context.strokePath()
-}
+let heights: [CGFloat] = [128, 224, 332, 430, 332, 224, 128]
+let barWidth: CGFloat = 56
+let gap: CGFloat = 36
+let totalWidth = CGFloat(heights.count) * barWidth + CGFloat(heights.count - 1) * gap
+let startX = (size - totalWidth) / 2
+let centerY: CGFloat = 512
 
-// Sparkle.
-context.addPath(sparklePath(center: CGPoint(x: 770, y: 742), radius: 42))
-context.setFillColor(accent.cgColor)
+context.saveGState()
+context.setShadow(
+    offset: CGSize(width: 0, height: -8),
+    blur: 28,
+    color: NSColor.black.withAlphaComponent(0.30).cgColor)
+context.setFillColor(NSColor.white.withAlphaComponent(0.97).cgColor)
+
+for (index, height) in heights.enumerated() {
+    let x = startX + CGFloat(index) * (barWidth + gap)
+    let rect = CGRect(x: x, y: centerY - height / 2, width: barWidth, height: height)
+    let bar = CGPath(roundedRect: rect, cornerWidth: barWidth / 2, cornerHeight: barWidth / 2, transform: nil)
+    context.addPath(bar)
+}
 context.fillPath()
+context.restoreGState()
 
 image.unlockFocus()
 

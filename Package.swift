@@ -2,23 +2,23 @@
 import PackageDescription
 
 let package = Package(
-    name: "Lisentme",
+    name: "ASMRer",
     defaultLocalization: "zh-Hans",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "Lisentme", targets: ["Lisentme"])
+        .executable(name: "ASMRer", targets: ["ASMRer"])
     ],
     targets: [
         .executableTarget(
-            name: "Lisentme",
-            path: "Sources/Lisentme",
+            name: "ASMRer",
+            path: "Sources/ASMRer",
             resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(
-            name: "LisentmeTests",
-            dependencies: ["Lisentme"],
-            path: "Tests/LisentmeTests",
+            name: "ASMRerTests",
+            dependencies: ["ASMRer"],
+            path: "Tests/ASMRerTests",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
     ]

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Builds a universal (Apple Silicon + Intel) Lisentme.app and archives it.
+# Builds a universal (Apple Silicon + Intel) ASMRer.app and archives it.
 #
 #   VERSION=1.0.0 BUILD_NUMBER=42 ./Scripts/package-app.sh
 #
 # Outputs (in dist/):
-#   Lisentme.app
-#   Lisentme-<version>-macos-universal.zip
-#   Lisentme-<version>-macos-universal.dmg
+#   ASMRer.app
+#   ASMRer-<version>-macos-universal.zip
+#   ASMRer-<version>-macos-universal.dmg
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-APP_NAME="Lisentme"
+APP_NAME="ASMRer"
 VERSION="${VERSION:-1.0.0}"
 BUILD_NUMBER="${BUILD_NUMBER:-$(date +%Y%m%d%H%M)}"
 MIN_MACOS="14.0"
@@ -34,7 +34,7 @@ X86_BIN="$(swift build -c release --triple "$X86_TRIPLE" --scratch-path "$X86_BU
 echo "==> Assembling $APP"
 lipo -create "$ARM_BIN/$APP_NAME" "$X86_BIN/$APP_NAME" -output "$APP/Contents/MacOS/$APP_NAME"
 cp -R "$ARM_BIN/${APP_NAME}_${APP_NAME}.bundle" "$APP/Contents/Resources/"
-cp "Sources/Lisentme/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
+cp "Sources/ASMRer/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -50,7 +50,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>com.lisentme.app</string>
+    <string>com.asmrer.app</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
